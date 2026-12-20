@@ -1,0 +1,3 @@
+At mutation rate = 0, the population converges earlier to a lower fitness, because the new generation is just a mix-match of the older one and no new characters are being generated after the initial population is set.
+
+At mutation rate = 0.5, the population settles to particular individuals for a while before changing and settling onto another, this happens because every character has a 50% chance to survive so, the only way for good children is through elitism (why it settles) or through sheer luck.

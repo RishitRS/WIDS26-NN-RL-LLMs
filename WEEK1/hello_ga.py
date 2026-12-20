@@ -14,7 +14,7 @@ import random
 TARGET = "HELLO WORLD"
 CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ "   # every character a string is allowed to have
 POP_SIZE = 100                          # how many strings live in each generation
-MUTATION_RATE = 0.01                    # chance that each character gets randomly changed
+MUTATION_RATE = 0.01                   # chance that each character gets randomly changed
 MAX_GENERATIONS = 1000                  # give up after this many generations
 
 
@@ -29,8 +29,15 @@ def random_string():
     Hint: start with an empty string "", then use a loop that runs
     len(TARGET) times. Each time, add random.choice(CHARS) to it.
     """
-    # TODO: your code here
-    pass
+    # initializing string
+    s = ""
+
+    # making random string of target length
+    for _ in range(len(TARGET)):
+        s += random.choice(CHARS)
+
+
+    return s
 
 
 def fitness(s):
@@ -45,8 +52,15 @@ def fitness(s):
     Hint: loop over the indexes with  for i in range(len(TARGET)):
     and compare s[i] with TARGET[i]. Keep a counter.
     """
-    # TODO: your code here
-    pass
+    # initializing count
+    fitness = 0
+
+    # counting fitness
+    for i in range(len(TARGET)):
+        if s[i] == TARGET[i]:
+            fitness += 1
+
+    return fitness
 
 
 def pick_parent(population):
@@ -63,8 +77,19 @@ def pick_parent(population):
     Then loop over them and remember the one with the best fitness.
     (Or, if you're curious: max(the_three, key=fitness).)
     """
-    # TODO: your code here
-    pass
+    # selecting 3 random strings
+    picks = random.sample(population, 3)
+
+    # selecting highest fitness string
+    fitmax = -1
+    fitstr = ""
+    for string in picks:
+        f = fitness(string)
+        if f > fitmax:
+            fitmax = f
+            fitstr = string
+
+    return fitstr
 
 
 def crossover(a, b):
@@ -77,8 +102,12 @@ def crossover(a, b):
 
     Hint: use slicing.  half = len(a) // 2   then   a[:half] and b[half:]
     """
-    # TODO: your code here
-    pass
+    half = len(TARGET) // 2
+
+    front = a[:half]
+    back = b[half:]
+
+    return front + back
 
 
 def mutate(s, rate=MUTATION_RATE):
@@ -96,8 +125,15 @@ def mutate(s, rate=MUTATION_RATE):
         if random.random() < rate:  add random.choice(CHARS)
         else:                       add c
     """
-    # TODO: your code here
-    pass
+    string = ""
+
+    for c in s:
+        if random.random() < rate:
+            string += random.choice(CHARS)
+        else:
+            string += c
+
+    return string
 
 
 def main():
@@ -124,8 +160,51 @@ def main():
         Gen 40: HELLO WORLD  (11/11)
         Done!
     """
-    # TODO: your code here
-    pass
+    # creating the population
+    population = []
+
+    for _ in range(POP_SIZE):
+        population += [random_string()]
+
+    # running the generations
+    gen = 1
+    while True:
+
+        # 2a
+        best = ""
+        bestfit = 0
+        for string in population:
+            fit = fitness(string)
+            if fit > bestfit:
+                bestfit = fit
+                best = string
+
+        # 2b
+        print(f"Gen {gen}: {best} ({bestfit}/{len(TARGET)})")
+
+        # 2c
+        if bestfit == len(TARGET):
+            print("Done!")
+            break
+
+        # 3
+        if gen == MAX_GENERATIONS:
+            print("Did not converge")
+            break
+
+        # 2d
+        nextgen = [best]
+        while len(nextgen) < POP_SIZE:
+            parents = [pick_parent(population), pick_parent(population)]
+
+            child = crossover(parents[0], parents[1])
+
+            child = mutate(child)
+
+            nextgen += [child]
+
+        population = nextgen
+        gen += 1
 
 
 # ---------------- Tests: run this file to check your functions ----------------
@@ -164,4 +243,4 @@ if __name__ == "__main__":
 
     print("\nAll tests passed! Now uncomment main() below and run again.")
 
-    # main()
+    main()
